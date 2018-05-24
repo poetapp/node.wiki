@@ -75,9 +75,7 @@ If the hash is for an individual claim, we use the current flow just like now.
 
 #### Handling a directory
 
-This is the first idea I am currently playing with. It keeps the individual claim hash flow the same.
-
-If the hash is a directory, we should grab all the claim hashes from it and add them to the DB entry collection via the `Storage/ClaimControllers/download` method to be downloaded individually. 
+If the hash is a directory, I think we can simply grab all the claim hashes from it and add them to the DB entry collection via the `Storage/ClaimControllers/download` method to be downloaded individually. 
 
 We then mark the directory's entry as complete so we don't keep retrying.
 
