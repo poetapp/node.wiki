@@ -24,7 +24,7 @@ The issue with this idea is that requires saving the claims to the database, and
 
 #### Next Idea
 
-As claims come in, we push them to ipfs get a hash back, then add the claim hash to the directory so that we are not trying to push all the claims to IPFS at once.
+As claims come in, we push them to IPFS get a hash back, then add the claim hash to the directory so that we are not trying to push all the claims to IPFS at once.
 
 Directories are immutable, so we get back a new directory hash each time we push a file to it. We will want to store the current directory hash in the database. We don't want to store the hash in memory because if the node crashes or gets shut down the hash will be lost along with any claims that have yet to be time stamped.
 
@@ -63,24 +63,25 @@ Instead of storing a current directory hash in the database, we store the awaiti
 
 In order to sync nodes, we will need to adjust the process just slightly for directories.
 
-In the current code, the node scans each block for poet transactions, each transaction would have a hash that relates to an individual claim.
+In the current code, the node scans each block for poet transactions, each transaction has a hash that relates to an individual claim.
 
 The only difference now is that the hash may be a directory instead of an individual claim.
 
 We can handle this by using the API endpoint `file/ls`, it will return an object that tells us if its a directory or file.
 
+#### Handling a file ( individual claim )
 
-
-
-I need to check and see if `file/ls` downloads the full claims into the local IPFS instance.
-
-If it does, then we can use the same retry system and then map the individual claim hashes to their claimId/ipfsHash pairs and publish as we currently do.
-
-If it does not, then we will need to figure out how we handle retry attempts of directory and claim hashes and how to get the full claims into the local IPFS instance.
-
-#### Handling a file
+If the hash is for an individual claim, we use the current flow just like now.
 
 #### Handling a directory
+
+##### First Idea
+
+This is the first idea I am currently playing with. It keeps the individual hash flow the same.
+
+If the hash is a directory, we should grab all the claim hashes from it and add them to the DB entry collection via the `Storage/ClaimControllers/download` method to be downloaded individually. 
+
+We then mark the directory's entry as complete so we don't keep retrying.
 
 ### Testing
 
