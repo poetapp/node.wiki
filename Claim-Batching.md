@@ -49,7 +49,7 @@ Instead of storing a current directory hash in the database, we store the awaiti
 - we store the claim IPFS hash in the database in a collection of 'claims awaiting timestamping'
 - when its time to "timestamp", we grab all the available claim hashes, add them to a directory synchronously using promises or something similar.
 - when then "time stamp" the resulting directory hash on the blockchain
-- then on the success of the blockchain transaction, we remove those claim hashes from the 'claims awaiting timestamping' collection.
+- then on the success of the blockchain transaction, we remove or mark as completed only the claims we just time stamped in 'claims awaiting timestamping' collection.
 
 **The benefits of this idea is**   
 - claims can continuously flow in, and be added to the 'claims awaiting timestamping' collection
