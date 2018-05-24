@@ -71,15 +71,17 @@ The only difference now is that the hash may be a directory instead of an indivi
 
 We can handle this by using the IPFS API endpoint `file/ls`, it will return an object that tells us if its a directory or file.
 
-##### Handling a file ( individual claim )
+**Handling a file** ( individual claim )   
 
 If the hash is for an individual claim, we use the current flow just like now.
 
-##### Handling a directory
+**Handling a directory**   
 
 If the hash is a directory, I think we can simply grab all the claim hashes from it and add them to the DB entry collection via the `Storage/ClaimControllers/download` method to be downloaded individually. 
 
 We then mark the directory's entry as complete so we don't keep retrying.
+
+Are there any issues with this idea? Would there be any benefit to placing directory hashes entries into their own DB collection? 
 
 #### Next Idea?
 
