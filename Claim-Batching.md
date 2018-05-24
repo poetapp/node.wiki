@@ -1,6 +1,6 @@
 # Claim Batching
 
-Instead of timestamping individual claims every one second, we want to group claims and time stamp a group of claims only once every `n` minutes.
+Instead of timestamping individual claims every one second, we want to group claims and time stamp a group of claims only once every `n` minute.
 
 ## Requirements
 
@@ -16,35 +16,35 @@ Directories are immutable, so each time we push a new file to the directory we c
 
 #### Creating a Transaction
 
-Directories are immutable, so we get back a new directory hash each time we push a file to it. We will want to store the current directory hash in the database. We don't want to store the hash in memeory because if the node crashes or gets shutdown the hash will be lost along with any claims that have yet to be time stamped.
+Directories are immutable, so we get back a new directory hash each time we push a file to it. We will want to store the current directory hash in the database. We don't want to store the hash in memory because if the node crashes or gets shut down the hash will be lost along with any claims that have yet to be time stamped.
 
 Because the process of adding a claim to a directory returns a new hash, we need to make sure we are never adding more than a single claim to the directory at once.
 
 After *n* minutes, we will timestamp the latest directory hash onto the blockchain.
 
-After we have successfully time stamped the directory hash we should set it to null in the database. Setting it into null in the database lets us know we need to create a new directory the next time a claim  is requested.
+After we have successfully time stamped the directory hash we should set it to null in the database. Setting it into null in the database lets us know we need to create a new directory the next time a claim is requested.
 
-##### Idea 1 - sync add group of hashes to dir
+##### Idea 1 - sync add a group of hashes to dir
 
 Collection: 'claimHashesAwaitingTimestamping'
 
-Add a group of claim hashes to directory at all in once sequence, then timestamp the directory.
+Add a group of claim hashes to the directory at all in one sequence, then timestamp the directory.
 
-This allows the claim to be saved already in ipfs, we are just linking the hashes of the claim to a directory.
+This allows the claim to be saved already in IPFS, we are just linking the hashes of the claim to a directory.
 
-- Store claim hashes in the database that are awaiting to be time stamped.
-- Timestamp on miniute interval
-- When time stamping, grab all awaiting hashes, add them to the directory using async pipe because the api only allows 1 item to be added to the directory at a time.
+- Store claim hashes in the database that are waiting to be time stamped.
+- Timestamp on a *n* minute interval
+- When time stamping, grab all awaiting hashes, add them to the directory using async pipe because the API only allows 1 item to be added to the directory at a time.
 
-After succesfully timestamping, we remove the time stamped hashes from `claimHashesAwaitingTimestamping` collection are not time stamped from the database.
+After successfully timestamping, we remove the time-stamped hashes from `claimHashesAwaitingTimestamping` collection are not time stamped from the database.
 
 
 ##### Idea 2 - queue hashes that need to be added to a dir
-As claims come in, we put them in ipfs, get back a hash, put the hash in queue to be added to a directory that will be time stamped.
+As claims come in, we put them in IPFS, get back a hash, put the hash in queue to be added to a directory that will be time stamped.
 
 - claim is requested
-- add the claim to ipfs
-- store the claimHash in the database in a collection that is awaiting to be time stamped added to the directory
+- add the claim to IPFS
+- store the IPFS in the database in a collection that is waiting to be time-stamped added to the directory
 - 
 
 - directory service
@@ -73,16 +73,16 @@ In the current code, the node scans each block for poet transactions, each trans
 
 The only difference now is that the hash may be a directory instead of an individual claim.
 
-We can handle this by using the api endpoint `file/ls`, it will return an object that tells us if its a directory or file.
+We can handle this by using the API endpoint `file/ls`, it will return an object that tells us if its a directory or file.
 
 
 
 
-I need to check and see if `file/ls` downloads the full claims into the local ipfs instance.
+I need to check and see if `file/ls` downloads the full claims into the local IPFS instance.
 
 If it does, then we can use the same retry system and then map the individual claim hashes to their claimId/ipfsHash pairs and publish as we currently do.
 
-If it does not, then we will need to figure out how we handle retry attempts of directory and claim hashes and how to get the full claims into the local ifps instance.
+If it does not, then we will need to figure out how we handle retry attempts of directory and claim hashes and how to get the full claims into the local IPFS instance.
 
 ##### Handling a file
 
