@@ -24,6 +24,8 @@ The issue with this idea is that requires saving the claims to the database, and
 
 #### Next Idea
 
+As claims come in, we push them to ipfs get a hash back, then add the claim hash to the directory so that we are not trying to push all the claims to IPFS at once.
+
 Directories are immutable, so we get back a new directory hash each time we push a file to it. We will want to store the current directory hash in the database. We don't want to store the hash in memory because if the node crashes or gets shut down the hash will be lost along with any claims that have yet to be time stamped.
 
 Because the process of adding a claim to a directory returns a new hash, we need to make sure we are never adding more than a single claim to the directory at once.
