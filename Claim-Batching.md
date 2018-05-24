@@ -1,6 +1,6 @@
-# Claim Batching
+This is a work in progress.
 
-Instead of timestamping individual claims every one second, we want to group claims and time stamp a group of claims only once every `n` minute.
+Instead of timestamping individual claims every one second, we want to group claims and time stamp a group of claims only once every `n` minutes.
 
 ## Requirements
 
@@ -8,13 +8,21 @@ Instead of timestamping individual claims every one second, we want to group cla
 - each claim should still have its own ipfshHash
 - prevent claims from being lost in the batched timestamping process
 
-### Batching with IPFS Directories
+## Batching with IPFS Directories
 
 IPFS allows multiple files to be added to be wrapped by directory, the directory will have a hash of its own.
 
 Directories are immutable, so each time we push a new file to the directory we create a new directory that contains the previous claims + the new claim and a new directory hash.
 
-#### Creating a Transaction
+### Creating a Transaction
+
+#### Original Idea
+
+Save all incoming claims into the database, and then in one command add them all to ipfs with the wrap-in-directory option to give us back a directory hash so we can time stamp it.
+
+The issue with this idea is that requires saving the claims to the database, and could be very expensive to push all the claims to ipfs at once.
+
+#### Next Idea
 
 Directories are immutable, so we get back a new directory hash each time we push a file to it. We will want to store the current directory hash in the database. We don't want to store the hash in memory because if the node crashes or gets shut down the hash will be lost along with any claims that have yet to be time stamped.
 
@@ -24,48 +32,30 @@ After *n* minutes, we will timestamp the latest directory hash onto the blockcha
 
 After we have successfully time stamped the directory hash we should set it to null in the database. Setting it into null in the database lets us know we need to create a new directory the next time a claim is requested.
 
-##### Idea 1 - sync add a group of hashes to dir
-
-Collection: 'claimHashesAwaitingTimestamping'
-
-Add a group of claim hashes to the directory at all in one sequence, then timestamp the directory.
-
-This allows the claim to be saved already in IPFS, we are just linking the hashes of the claim to a directory.
-
-- Store claim hashes in the database that are waiting to be time stamped.
-- Timestamp on a *n* minute interval
-- When time stamping, grab all awaiting hashes, add them to the directory using async pipe because the API only allows 1 item to be added to the directory at a time.
-
-After successfully timestamping, we remove the time-stamped hashes from `claimHashesAwaitingTimestamping` collection are not time stamped from the database.
+**This idea has some issues**  
+- as claims come in, if 2 or claims are being added to the directory at the same time, the last claim wins and the other claims would be lost.
+- it would require more complexity such as adding a queing system for claim hashes to be added to a directory. But even then, I have yet to figure out how to prevent lost claims during the time stamping process, because there will be 'miliseconds' where if a claim comes in during the transition of directories that a claim could be added to the directory already in the progress of being time stamped.
 
 
-##### Idea 2 - queue hashes that need to be added to a dir
-As claims come in, we put them in IPFS, get back a hash, put the hash in queue to be added to a directory that will be time stamped.
+#### Better Idea
 
-- claim is requested
-- add the claim to IPFS
-- store the IPFS in the database in a collection that is waiting to be time-stamped added to the directory
-- 
+Instead of storing a current directory hash in the database, we store the awaiting claim hashes in the database. Then when the time stamp interval happens we grab all the waiting claim hashes and push them all to a directory and time stamp the directory hash. This is much better than 
 
-- directory service
-  - find a claimHash waiting to be added to the directory
-  - get the current directory hash
-  - add the claimHash to the directory
-  - update the current directory hash
-  - repeat
+- when claims come in, we push them to ipfs and get a hash back.
+- we store the claim ipfs hash in the database in a collection of 'claims awaiting timestamping'
+- when its time to time stamp, we grab all the available claim hashes, add them to a directory synchrounsly using promises or something similar.
+- when then time stamp the resulting directory hash on the block chain
+- then on success of the block chain transaction, we remove those claim hashes from the 'claims awaiting timestamping' collection.
 
-- grab our latest directory hash from the database
- - if the directory hash is null, we use add with wrap-with-directory=true
- - if the directory hash is a string, we push the claim into the directory
- 
-
-Questions
-- Can we add more than one claim at a time with add-link? this might enable a simpler solution by grabbing a group of claims hashes and adding them all at once.
+**The benifits of idea is**   
+- claims can continously flow in, and be added to the 'claims awaiting timestamping' collection
+- claims are immediatly stored into ipfs
+- at the time of time stamping, we are only linking claim hashes to the directory, not doing all the work of loading each full claim into ipfs
+- if an error, accidental or purposefull shutdown of the node happens claims hashes remain in the database until a successfull block chain transaction occurs.
+- we don't have timing issues where 2 claims my be added to the directory at one time.
 
 
-
-
-#### Syncing Nodes
+### Syncing Nodes
 
 In order to sync nodes, we will need to adjust the process just slightly for directories.
 
@@ -84,18 +74,18 @@ If it does, then we can use the same retry system and then map the individual cl
 
 If it does not, then we will need to figure out how we handle retry attempts of directory and claim hashes and how to get the full claims into the local IPFS instance.
 
-##### Handling a file
+#### Handling a file
 
-##### Handling a directory
+#### Handling a directory
 
-#### Testing
+### Testing
 
-How can we test that this works?
+How can we use automated testing to verify that this works and continues to work?
 
 
-## Useful IPFS API notes
+# Useful IPFS API notes
 
-### Create empty directory
+## Create empty directory
 
 ```bash
 curl "http://localhost:5001/api/v0/object/new?arg=unixfs-dir"
@@ -104,7 +94,7 @@ curl "http://localhost:5001/api/v0/object/new?arg=unixfs-dir"
 {"Hash":"QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn"}
 ```
 
-### Add claim
+## Add claim
 
 ```bash
 curl -F file=@one.txt "http://localhost:5001/api/v0/add"
@@ -114,7 +104,7 @@ curl -F file=@one.txt "http://localhost:5001/api/v0/add"
 
 ```
 
-### Use hashes to add claim to a directory
+## Use hashes to add claim to a directory
 
 `/api/v0/object/pach/add-link?arg=[DIRECTORY_HASH]&arg=[CLAIM_NAME]&arg=[CLAIM_HASH]`
 
@@ -128,7 +118,7 @@ results in a new hash
 {"Hash":"QmRGwgCcxnFNzfMQRwn64L5RwyLLQ4Y3d88R2QZYq9YQ3n"}
 ```
 
-### Inspect file/directory info
+## Inspect file/directory info
 
 **File Example**
 
