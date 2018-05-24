@@ -41,7 +41,7 @@ After we have successfully time stamped the directory hash we should set it to n
 
 Instead of storing a current directory hash in the database, we store the awaiting claim hashes in the database. Then when the time stamp interval happens we grab all the waiting claim hashes and push them all to a directory and time stamp the directory hash.
 
-***Flow**
+**Flow**
 
 - when claims come in, we push them to IPFS and get a hash back.
 - we store the claim IPFS hash in the database in a collection of 'claims awaiting timestamping'
