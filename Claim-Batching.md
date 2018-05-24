@@ -67,7 +67,7 @@ In the current code, the node scans each block for poet transactions, each trans
 
 The only difference now is that the hash may be a directory instead of an individual claim.
 
-We can handle this by using the API endpoint `file/ls`, it will return an object that tells us if its a directory or file.
+We can handle this by using the IPFS API endpoint `file/ls`, it will return an object that tells us if its a directory or file.
 
 #### Handling a file ( individual claim )
 
@@ -75,9 +75,7 @@ If the hash is for an individual claim, we use the current flow just like now.
 
 #### Handling a directory
 
-##### First Idea
-
-This is the first idea I am currently playing with. It keeps the individual hash flow the same.
+This is the first idea I am currently playing with. It keeps the individual claim hash flow the same.
 
 If the hash is a directory, we should grab all the claim hashes from it and add them to the DB entry collection via the `Storage/ClaimControllers/download` method to be downloaded individually. 
 
