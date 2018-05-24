@@ -36,7 +36,7 @@ After we have successfully time stamped the directory hash we should set it to n
 
 **This idea has some issues**  
 - race condition, as claims come into the node, if 2 or claims are being added to the directory at the same time, the last claim to finish wins and the other claims would be lost.
-- it would require more complexity such as adding a queuing system for claim hashes to be added to a directory. But even then, I have yet to figure out how to prevent lost claims during the time stamping process, because there will be 'milliseconds' where if a claim comes in during the transition of directories that a claim could be added to the directory already in the progress of being time stamped.
+- it would require more complexity, such as adding a queuing system for claim hashes to be added to a directory. But even then, I have yet to figure out how to prevent lost claims during the timestamping process. There will be milliseconds or seconds during which a directory is in the progress of being time stamped on the blockchain, if a claim is added to the directory at this point it will be lost.
 
 
 #### Better Idea
