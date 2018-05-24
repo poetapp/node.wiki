@@ -35,7 +35,7 @@ After *n* minutes, we will timestamp the latest directory hash onto the blockcha
 After we have successfully time stamped the directory hash we should set it to null in the database. Setting it into null in the database lets us know we need to create a new directory the next time a claim is requested.
 
 **This idea has some issues**  
-- as claims come into the node, if 2 or claims are being added to the directory at the same time, the last claim wins and the other claims would be lost.
+- race condition, as claims come into the node, if 2 or claims are being added to the directory at the same time, the last claim to finish wins and the other claims would be lost.
 - it would require more complexity such as adding a queuing system for claim hashes to be added to a directory. But even then, I have yet to figure out how to prevent lost claims during the time stamping process, because there will be 'milliseconds' where if a claim comes in during the transition of directories that a claim could be added to the directory already in the progress of being time stamped.
 
 
