@@ -33,7 +33,7 @@ After *n* minutes, we will timestamp the latest directory hash onto the blockcha
 After we have successfully time stamped the directory hash we should set it to null in the database. Setting it into null in the database lets us know we need to create a new directory the next time a claim is requested.
 
 **This idea has some issues**  
-- as claims come in if 2 or claims are being added to the directory at the same time, the last claim wins and the other claims would be lost.
+- as claims come into the node, if 2 or claims are being added to the directory at the same time, the last claim wins and the other claims would be lost.
 - it would require more complexity such as adding a queuing system for claim hashes to be added to a directory. But even then, I have yet to figure out how to prevent lost claims during the time stamping process, because there will be 'milliseconds' where if a claim comes in during the transition of directories that a claim could be added to the directory already in the progress of being time stamped.
 
 
@@ -43,7 +43,7 @@ Instead of storing a current directory hash in the database, we store the awaiti
 
 **Flow**
 
-- when claims come in, we push them to IPFS and get a hash back.
+- when a claim comes into the node, we push it immediately to IPFS and get a hash back.
 - we store the claim IPFS hash in the database in a collection of 'claims awaiting timestamping'
 - when its time to "timestamp", we grab all the available claim hashes, add them to a directory synchronously using promises or something similar.
 - when then "time stamp" the resulting directory hash on the blockchain
