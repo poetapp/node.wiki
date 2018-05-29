@@ -5,8 +5,9 @@ Instead of timestamping individual claims every one second, we want to group cla
 ## Requirements
 
 - batch *n* claims per transaction
-- each claim should still have its own ipfshHash
+- each claim should still have its own IPFS hash
 - prevent claims from being lost in the batched timestamping process
+- automated testing?
 
 ## Batching with IPFS Directories
 
